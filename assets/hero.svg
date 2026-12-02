@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="BurnGuard — Stop 10 Requests From Draining Your AI API Budget Overnight">
+  <defs>
+    <style>
+      .cursor-blink { animation: blink 1s steps(2, start) infinite; }
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+    </style>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="52%" stop-color="#0E1729" />
+      <stop offset="100%" stop-color="#140D1B" />
+    </linearGradient>
+    <linearGradient id="fire-bar" x1="0%" y1="0%" x2="200%" y2="0%">
+      <stop offset="0%" stop-color="#F97316" />
+      <stop offset="28%" stop-color="#EF4444" />
+      <stop offset="55%" stop-color="#10B981" />
+      <stop offset="80%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#F97316" />
+      <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="0 0" dur="5s" repeatCount="indefinite" />
+    </linearGradient>
+    <linearGradient id="sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0" />
+      <stop offset="50%" stop-color="#F97316" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="glow-red" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.22">
+        <animate attributeName="stop-opacity" values="0.14;0.28;0.14" dur="5s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-green" cx="84%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22">
+        <animate attributeName="stop-opacity" values="0.15;0.28;0.15" dur="6s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="1" opacity="0.45" />
+    </pattern>
+    <clipPath id="hero-clip">
+      <rect width="1200" height="360" rx="18" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#hero-clip)">
+    <rect width="1200" height="360" rx="18" fill="url(#bg)" />
+    <rect width="1200" height="360" rx="18" fill="url(#grid)" />
+    <rect width="1200" height="360" rx="18" fill="url(#glow-red)" />
+    <rect width="1200" height="360" rx="18" fill="url(#glow-green)" />
+
+    <rect x="-280" y="0" width="280" height="3" fill="url(#sweep)">
+      <animate attributeName="x" from="-280" to="1200" dur="4s" repeatCount="indefinite" />
+    </rect>
+  </g>
+  <rect x="1" y="1" width="1198" height="358" rx="17" fill="none" stroke="#1E293B" stroke-width="2" />
+
+  <!-- Top Pill Badge -->
+  <rect x="56" y="42" width="414" height="32" rx="16" fill="#111827" stroke="#334155" stroke-width="1" />
+  <circle cx="76" cy="58" r="4.5" fill="none" stroke="#F97316" stroke-width="1.6">
+    <animate attributeName="r" values="4.5;11" dur="2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.9;0" dur="2s" repeatCount="indefinite" />
+  </circle>
+  <circle cx="76" cy="58" r="4.5" fill="#F97316" />
+  <text x="92" y="63" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="1.2">ZERO-LLM AI BUDGET FIREWALL · AST + PROBE + SSE PROXY</text>
+
+  <!-- Brand Headline -->
+  <text x="56" y="130" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-1">BurnGuard</text>
+  <text x="56" y="166" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600">60 req/min rate limits don&apos;t save AI endpoints.</text>
+  <text x="56" y="194" fill="#34D399" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700">10 requests can drain your API budget overnight.</text>
+
+  <rect x="56" y="210" width="240" height="4" rx="2" fill="url(#fire-bar)" />
+
+  <!-- Key Metrics Strip -->
+  <g transform="translate(56, 230)">
+    <rect width="150" height="58" rx="10" fill="#0B1220" stroke="#1E293B" stroke-width="1.2" />
+    <text x="16" y="24" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">ATTACK MITIGATED</text>
+    <text x="16" y="46" fill="#34D399" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">99.8%</text>
+
+    <rect x="164" width="170" height="58" rx="10" fill="#0B1220" stroke="#1E293B" stroke-width="1.2" />
+    <text x="180" y="24" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">AST AUDIT RULES</text>
+    <text x="180" y="46" fill="#38BDF8" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">BG001–BG008</text>
+
+    <rect x="348" width="194" height="58" rx="10" fill="#0B1220" stroke="#1E293B" stroke-width="1.2" />
+    <text x="364" y="24" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600">PAID API KEYS NEEDED</text>
+    <text x="364" y="46" fill="#FBBF24" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">$0 · 100% Local</text>
+  </g>
+
+  <text x="56" y="322" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="12.5">
+    TS/JS AST + Python + Nginx · SARIF 2.1.0 · Micro-USD Ledger · SSE Abort Proxy
+  </text>
+
+  <!-- Right Live Attack Mitigation Card -->
+  <g transform="translate(658, 42)">
+    <rect width="488" height="276" rx="14" fill="#090F1D" stroke="#1E293B" stroke-width="1.5" />
+    <circle cx="22" cy="22" r="5" fill="#EF4444" />
+    <circle cx="40" cy="22" r="5" fill="#F59E0B" />
+    <circle cx="58" cy="22" r="5" fill="#10B981" />
+    <text x="78" y="26" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="12">npx burnguard demo</text>
+    <rect x="372" y="11" width="100" height="22" rx="11" fill="#064E3B" stroke="#10B981" stroke-opacity="0.5" />
+    <text x="422" y="26" text-anchor="middle" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">PROTECTED</text>
+    <line x1="0" y1="44" x2="488" y2="44" stroke="#1E293B" stroke-width="1" />
+
+    <!-- Vulnerable bar -->
+    <text x="20" y="72" fill="#FCA5A5" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">RPM-ONLY ROUTE (60 req/min)</text>
+    <text x="468" y="72" text-anchor="end" fill="#EF4444" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">0/25 blocked · $2.58</text>
+    <rect x="20" y="82" width="448" height="12" rx="6" fill="#1E293B" />
+    <rect x="20" y="82" width="448" height="12" rx="6" fill="#EF4444" opacity="0.9">
+      <animate attributeName="width" values="60;448;448" keyTimes="0;0.55;1" dur="4.5s" repeatCount="indefinite" />
+    </rect>
+
+    <!-- Protected bar -->
+    <text x="20" y="122" fill="#6EE7B7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">BURNGUARD PROXY (TPM + $ CAP)</text>
+    <text x="468" y="122" text-anchor="end" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">16/25 blocked · $0.0066</text>
+    <rect x="20" y="132" width="448" height="12" rx="6" fill="#1E293B" />
+    <rect x="20" y="132" width="24" height="12" rx="6" fill="#10B981" />
+
+    <!-- Defense Log Rows -->
+    <rect x="20" y="160" width="448" height="24" rx="5" fill="#111C33" />
+    <text x="30" y="176" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="11.5">[429] TENANT_TPM_LIMIT</text>
+    <text x="220" y="176" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11.5">7/10 token-bomb reqs stopped</text>
+
+    <rect x="20" y="188" width="448" height="24" rx="5" fill="#111C33" />
+    <text x="30" y="204" fill="#F97316" font-family="ui-monospace, Consolas, monospace" font-size="11.5">[403] MODEL_NOT_ALLOWED</text>
+    <text x="220" y="204" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Blocked o1-pro escalation</text>
+
+    <rect x="20" y="216" width="448" height="24" rx="5" fill="#111C33" />
+    <text x="30" y="232" fill="#38BDF8" font-family="ui-monospace, Consolas, monospace" font-size="11.5">[400] MAX_TOKENS_EXCESSIVE</text>
+    <text x="220" y="232" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Rejected max_tokens=500,000</text>
+
+    <text x="20" y="261" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="11.5">$ upstream aborted on SSE disconnect · 99.8% savings</text>
+    <rect x="444" y="250" width="8" height="13" rx="1.5" fill="#34D399" class="cursor-blink" />
+  </g>
+</svg>

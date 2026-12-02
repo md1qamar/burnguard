@@ -1,40 +1,37 @@
-# BurnGuard
+<div align="center">
 
-**Zero-LLM AI endpoint cost-drain static auditor, 10-request budget-attack probe, and token-aware rate-limiting SSE proxy.**
+<img src="./assets/hero.svg" width="100%" alt="BurnGuard — Zero-LLM AI Endpoint Cost-Drain Firewall, Probe & SSE Proxy" />
 
-[![CI](https://github.com/md1qamar/burnguard/actions/workflows/ci.yml/badge.svg)](https://github.com/md1qamar/burnguard/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+<br />
+
+[![CI](https://img.shields.io/github/actions/workflow/status/md1qamar/burnguard/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/md1qamar/burnguard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/LICENSE-MIT-0B1220?style=for-the-badge&labelColor=1E293B&color=38BDF8)](./LICENSE)
+[![Zero Paid APIs](https://img.shields.io/badge/PAID%20APIS-ZERO%20%28100%25%20LOCAL%29-0B1220?style=for-the-badge&labelColor=065F46&color=10B981)](#why-burnguard)
+[![TypeScript](https://img.shields.io/badge/TYPESCRIPT-AST%20%2B%20PROXY-0B1220?style=for-the-badge&logo=typescript&logoColor=white&labelColor=1E293B&color=3178C6)](#architecture)
+[![Node](https://img.shields.io/badge/NODE-%3E%3D20-0B1220?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1E293B&color=339933)](#quick-start)
+
+**Your `/api/chat` route has `rateLimit({ max: 60 })`. You think you're protected.**
+<br />
+<sub>Then <b>10 requests</b> with 16k prompts, unclamped <code>max_tokens</code>, and <code>"model": "o1-pro"</code> drain your API balance before your alert email even fires.</sub>
+
+<br />
+
+[Live Attack Demo](#-see-10-requests-bypass-60-rpm-live) · [Why RPM Fails](#-the-60-rpm-illusion) · [4-Step Defense](#-how-burnguard-stops-the-bleed) · [Quick Start](#-30-second-quick-start) · [AST Rules](#-static-audit-rules-bg001bg008) · [Middleware](#-drop-in-middleware) · [Agent Skill](#-ai-coding-agent-skill)
+
+</div>
 
 ---
 
-## Why BurnGuard?
+## ⚡ See 10 Requests Bypass 60 RPM (Live)
 
-Standard request-count rate limiting (`60 req/min`) fails catastrophically on AI endpoints:
+BurnGuard ships with a **100% offline, zero-key attack simulator** (`burnguard demo`). It spins up a standard RPM-limited endpoint side-by-side against a BurnGuard-protected proxy and fires 25 adversarial requests across 7 real-world budget-drain vectors:
 
-1. **Token amplification bypasses RPM:** Just **10 valid requests** with long prompts (`16k+` chars) and high `max_tokens` (`16,384–128,000`) slip cleanly under typical request-count limits while burning tens of thousands of tokens.
-2. **Model-tier escalation:** Forwarding `req.body.model` without an allowlist lets callers swap an economy model (`gpt-4o-mini`) for a reasoning/frontier tier (`o1-pro`, `claude-opus-4-1`), amplifying spend by up to **1,000x** per request.
-3. **Vampire SSE disconnects:** If a streaming HTTP route lacks `AbortController` propagation when the client closes the connection, the upstream LLM keeps generating and billing tokens.
-4. **Runaway agent & retry loops:** Unbounded `while (true)` tool loops and high SDK `maxRetries` turn transient 429/5xx bursts into runaway API invoices.
+<div align="center">
+  <img src="./assets/demo.gif" width="96%" alt="BurnGuard 10-Request Budget-Drain Attack Demo: Vulnerable RPM-Only vs Protected BurnGuard Proxy" />
+</div>
 
-**BurnGuard** solves all four **100% locally with zero paid API keys and zero external runtime dependencies** (only `typescript` for AST parsing).
-
----
-
-## Quick Start
-
-```bash
-npm install
-npm run typecheck
-npm test
-```
-
-Run the built-in **100% offline side-by-side attack demo** (spins up an ephemeral local mock upstream, an RPM-only vulnerable server, and a BurnGuard-protected proxy):
-
-```bash
-node dist/cli.js demo
-```
-
-### Verified Output (`node dist/cli.js demo`)
+<details>
+<summary><b>📋 View raw verified output from <code>node dist/cli.js demo</code></b></summary>
 
 ```text
 === BurnGuard 10-Request Budget-Drain Attack Demo (100% Local) ===
@@ -72,37 +69,73 @@ Verdict: PROTECTED | Requests: 25 | Blocked: 16 | Exposure: $0.0066 vs Unmitigat
   Detail  : Loop-storm detector halted 2/5 repeated calls.
 ```
 
+</details>
+
 ---
 
-## CLI Reference
+## 🔥 The "60 RPM" Illusion
 
-| Command | Purpose |
-| --- | --- |
-| `burnguard scan [dir]` | Static AST audit for TS/JS, Python, and Nginx AI endpoints (`pretty`, `json`, `markdown`, `sarif`) |
-| `burnguard probe <url>` | Runs the 7-scenario adversarial cost-drain suite against a live local endpoint (`--fail-on-vulnerable`) |
-| `burnguard proxy --upstream <url>` | Starts a local token-aware & USD-capped SSE reverse proxy (`/__burnguard/health`, `/__burnguard/metrics`) |
-| `burnguard demo` | Runs an isolated side-by-side local benchmark comparing RPM-only vs BurnGuard protection |
-| `burnguard init` | Generates a `.burnguard.json` budget policy template |
-| `burnguard check [dir]` | Runs policy-backed static audit gate for CI |
-| `burnguard pricing [model]` | Inspects offline model pricing & computes 10-request burst exposure |
+Traditional web rate limiters assume every `POST` request costs roughly the same CPU. **LLM endpoints break that assumption by 1,000x:**
 
-### Verified Output (`node dist/cli.js pricing gpt-4o-mini` & `scan .`)
-
-```json
-{
-  "model": "gpt-4o-mini",
-  "provider": "openai",
-  "tier": "economy",
-  "inputUsdPer1M": 0.15,
-  "outputUsdPer1M": 0.6,
-  "sampleTokens": {
-    "input": 4000,
-    "output": 2048
-  },
-  "sampleCostUsd": 0.001829,
-  "tenRequestBurstUsd": 0.01829
-}
+```ts
+// ❌ Looks "protected" in code review — drains your API budget overnight
+app.post('/api/chat', rateLimit({ windowMs: 60_000, max: 60 }), async (req, res) => {
+  const completion = await openai.chat.completions.create({
+    ...req.body, // 🚨 lets attacker set model="o1-pro", max_tokens=100000, 120KB messages
+  });
+  res.json(completion);
+});
 ```
+
+| Attack Vector | `express-rate-limit` / Nginx `limit_req` | **BurnGuard** |
+| :--- | :---: | :---: |
+| **10-request heavy-context burst** (under RPM) | ❌ `200 OK` on all 10 | ✅ **Blocked via TPM + micro-USD budget** (`429`) |
+| **Client sets `model: "o1-pro"`** (`1,000x` price jump) | ❌ Forwarded directly | ✅ **Strict `allowedModels` allowlist** (`403`) |
+| **Client sets `max_tokens: 500000`** | ❌ Upstream generates max tokens | ✅ **Rejected (`400`) or clamped to ceiling** |
+| **120KB prompt context bomb** | ❌ Forwarded to provider | ✅ **Pre-flight token estimate + byte cap** (`413`) |
+| **Client closes browser mid-SSE stream** | ❌ Upstream keeps generating & billing | ✅ **`AbortController` cancels upstream** immediately |
+| **Runaway agent retry loop** | ❌ Bills every identical iteration | ✅ **SHA-256 prompt dedup & concurrency cap** (`429`) |
+| **Static CI prevention before deploy** | ❌ None | ✅ **TS/JS/Python/Nginx AST scan + SARIF 2.1.0** |
+
+---
+
+## 🛡️ How BurnGuard Stops the Bleed
+
+<div align="center">
+  <img src="./assets/architecture.svg" width="100%" alt="BurnGuard 4-Step Reservation-Before-Dispatch Pipeline vs RPM-Only Rate Limiting" />
+</div>
+
+Unlike naive post-hoc trackers that only log spend *after* the invoice hits, BurnGuard enforces **reservation-before-dispatch**:
+1. **Validate & Clamp** the model allowlist, prompt token estimate, message count, and `max_tokens` ceiling *before* touching upstream.
+2. **Deduplicate & Throttle** identical agent retry storms (SHA-256 window) and concurrent stream slots per tenant.
+3. **Reserve Worst-Case Spend** (`estimatedInputTokens + clampedMaxTokens`) in integer **micro-USD** (`1 USD = 1,000,000 microUSD`) across tenant RPM, TPM, hourly/daily USD caps, and a global daily circuit breaker.
+4. **Propagate SSE Aborts & Reconcile** exact usage from JSON or streaming SSE frames—refunding unused reserved tokens and cancelling upstream immediately if the client disconnects.
+
+---
+
+## 🚀 30-Second Quick Start
+
+```bash
+git clone https://github.com/md1qamar/burnguard.git
+cd burnguard
+npm install
+npm run typecheck
+npm test
+```
+
+### 1. Run the 10-request attack demo offline (zero keys needed)
+```bash
+node dist/cli.js demo
+```
+
+### 2. Audit any repo for vulnerable AI routes (`TS/JS`, `Python`, `Nginx`)
+```bash
+node dist/cli.js scan /path/to/your-app --format pretty --fail-on high
+node dist/cli.js scan /path/to/your-app --format sarif --out burnguard.sarif
+```
+
+<details>
+<summary><b>✅ Verified self-scan output (<code>node dist/cli.js scan .</code>)</b></summary>
 
 ```text
 burnguard v0.1.0 — AI Endpoint Cost-Drain Static Audit
@@ -113,26 +146,58 @@ Severity breakdown: critical=0 high=0 medium=0 low=0
 PASS: No AI endpoint cost-drain vulnerabilities found.
 ```
 
+</details>
+
+### 3. Probe your running local dev server or AI gateway
+```bash
+node dist/cli.js probe http://127.0.0.1:3000/api/chat --model gpt-4o-mini --fail-on-vulnerable
+```
+
+### 4. Put BurnGuard in front of Ollama, vLLM, GoModel, or OpenAI-compatible gateways
+```bash
+node dist/cli.js init --out .burnguard.json
+node dist/cli.js proxy --upstream http://127.0.0.1:11434 --port 8787 --rpm 30 --tpm 40000 --daily-usd 10
+```
+Live telemetry is served at `GET http://127.0.0.1:8787/__burnguard/metrics` and `GET /__burnguard/health`.
+
 ---
 
-## Static Audit Rules
+## 🔍 Static Audit Rules (`BG001`–`BG008`)
 
-| Rule | Severity | What It Catches |
-| --- | --- | --- |
-| `BG001` | `critical` | Missing `max_tokens`/`maxOutputTokens` ceiling, `...req.body` spread, or unclamped client `max_tokens` |
-| `BG002` | `high` | Request-count-only rate limiters (`express-rate-limit`, `slowapi`, Nginx `limit_req`) without TPM/USD budgets |
-| `BG003` | `critical` | Client-controlled `model` selection without an allowlist check |
-| `BG004` | `high` | Unbounded `messages` / `prompt` payloads forwarded without size or token ceilings |
-| `BG005` | `high` | Streaming (`stream: true`, `streamText`) HTTP routes missing `AbortController` / disconnect propagation |
-| `BG006` | `high` | Unbounded agent/retry loops (`while (true)`) around LLM invocations |
-| `BG007` | `medium` | AI HTTP route lacking both authentication and per-tenant spend gate |
-| `BG008` | `medium` | High SDK `maxRetries > 3` or Nginx `proxy_next_upstream` retrying non-idempotent AI POSTs |
+| Rule | Severity | What BurnGuard Catches in Code & Configs |
+| :--- | :--- | :--- |
+| **`BG001`** | `critical` | Missing `max_tokens`/`maxOutputTokens`, `...req.body` spread, or unclamped client `max_tokens` |
+| **`BG002`** | `high` | Request-count-only limiters (`express-rate-limit`, `slowapi`, Nginx `limit_req`) on AI endpoints without TPM/USD caps |
+| **`BG003`** | `critical` | Client-controlled `model` selection forwarded without an allowlist check |
+| **`BG004`** | `high` | Unbounded `messages` / `prompt` payloads passed without length or estimated token ceilings |
+| **`BG005`** | `high` | Streaming (`stream: true`, `streamText`, `.messages.stream`) HTTP routes missing `AbortController` propagation |
+| **`BG006`** | `high` | Unbounded agent or retry loops (`while (true)`) around LLM invocations |
+| **`BG007`** | `medium` | AI HTTP routes lacking both authentication and per-tenant spend gate |
+| **`BG008`** | `medium` | High SDK `maxRetries > 3` or Nginx `proxy_next_upstream` duplicating slow AI `POST` billing |
 
 Suppress justified lines deterministically with `// burnguard-ignore-next-line BG001` or `// burnguard-ignore-file BG007`.
 
+<details>
+<summary><b>⚙️ GitHub Actions CI + SARIF Code Scanning example</b></summary>
+
+```yaml
+- name: Audit AI endpoints for cost-drain risks
+  run: npx burnguard scan . --format sarif --out burnguard.sarif --fail-on high
+
+- name: Upload SARIF to GitHub Security
+  uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: burnguard.sarif
+```
+
+</details>
+
 ---
 
-## Programmatic Middleware & Library API
+## 🧩 Drop-In Middleware
+
+Protect Express, Connect, or Node HTTP routes in 5 lines with zero external dependencies:
 
 ```ts
 import { BurnGuardLimiter, createHttpGuardMiddleware } from 'burnguard';
@@ -151,23 +216,51 @@ const limiter = new BurnGuardLimiter({
   },
 });
 
-// Express / Connect middleware:
-app.post('/api/chat', createHttpGuardMiddleware(limiter), handler);
+app.post('/api/chat', createHttpGuardMiddleware(limiter), async (req, res) => {
+  // req.body.model is allowlisted and req.body.max_tokens is already clamped!
+});
+```
+
+### Offline Model Cost Estimator (`burnguard pricing`)
+
+```bash
+node dist/cli.js pricing gpt-4o-mini --input-tokens 4000 --output-tokens 2048
+```
+
+```json
+{
+  "model": "gpt-4o-mini",
+  "provider": "openai",
+  "tier": "economy",
+  "inputUsdPer1M": 0.15,
+  "outputUsdPer1M": 0.6,
+  "sampleTokens": { "input": 4000, "output": 2048 },
+  "sampleCostUsd": 0.001829,
+  "tenRequestBurstUsd": 0.01829
+}
 ```
 
 ---
 
-## Architecture Summary
+## 🤖 AI Coding Agent Skill
 
-- **`src/pricing.ts`**: Offline model pricing catalog, snapshot alias resolver, BPE-calibrated token estimator, and integer micro-USD (`1 USD = 1,000,000 microUSD`) cost math.
-- **`src/scanner.ts`**: TypeScript Compiler API AST analyzer + Python & Nginx scanners with inline suppression support and hourly exposure estimation.
-- **`src/limiter.ts`**: Reservation-before-dispatch dual-window ledger (`RPM`, `TPM`, hourly/daily USD, global circuit breaker, concurrency slots, loop-storm SHA-256 dedup) + Express/HTTP middleware adapter.
-- **`src/proxy.ts`**: Zero-dependency Node HTTP/SSE reverse proxy with body-byte caps, `max_tokens` clamping, streaming SSE usage extraction, and `AbortController` disconnect propagation.
-- **`src/probe.ts`**: 7-scenario budget-drain probe and side-by-side local simulation runner.
-- **`src/reporter.ts` & `src/cli.ts`**: Pretty terminal, JSON, Markdown, and SARIF 2.1.0 reporters plus CLI entrypoint.
+BurnGuard includes a ready-to-use **[`SKILL.md`](./SKILL.md)** following the open Agent Skills specification for **Claude Code**, **Cursor**, and **Antigravity**. When agents scaffold new AI routes or gateways, `SKILL.md` enforces `burnguard scan` + `burnguard probe` verification before shipping.
 
 ---
 
-## License
+## 🏗️ Architecture
+
+| Module | Responsibility |
+| :--- | :--- |
+| [`src/pricing.ts`](./src/pricing.ts) | Offline model pricing catalog, dated snapshot alias resolver, BPE-calibrated token estimator, integer micro-USD math |
+| [`src/scanner.ts`](./src/scanner.ts) | TypeScript Compiler API AST scanner + Python & Nginx analyzers + inline suppressions & hourly exposure math |
+| [`src/limiter.ts`](./src/limiter.ts) | Reservation-before-dispatch dual-window ledger (`RPM`, `TPM`, Hr/Day USD, global circuit breaker, concurrency, loop dedup) + HTTP middleware |
+| [`src/proxy.ts`](./src/proxy.ts) | Zero-dependency HTTP/SSE reverse proxy with body caps, `max_tokens` clamping, streaming `usage` extraction & abort propagation |
+| [`src/probe.ts`](./src/probe.ts) | 7-scenario HTTP/SSE attack probe + offline side-by-side `demo` harness |
+| [`src/reporter.ts`](./src/reporter.ts) & [`src/cli.ts`](./src/cli.ts) | Pretty, JSON, Markdown, and SARIF 2.1.0 formatters + CLI entrypoint |
+
+---
+
+## 📄 License
 
 MIT License — Copyright (c) 2026 [md1qamar](./LICENSE).

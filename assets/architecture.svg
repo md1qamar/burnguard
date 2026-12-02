@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="BurnGuard 4-Step Defense Pipeline vs RPM-Only Rate Limiting">
+  <defs>
+    <linearGradient id="arch-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D16" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#EF4444" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#34D399" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="420" rx="16" fill="url(#arch-bg)" stroke="#1E293B" stroke-width="1.5" />
+  <text x="40" y="44" fill="#F8FAFC" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">Why Request-Count Rate Limiting Fails — And How BurnGuard Stops the Bleed</text>
+
+  <!-- TOP LANE: VULNERABLE RPM-ONLY -->
+  <rect x="40" y="68" width="1120" height="128" rx="12" fill="#170E14" stroke="#7F1D1D" stroke-width="1.2" />
+  <text x="60" y="94" fill="#FCA5A5" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1">BEFORE · STANDARD RPM LIMITER (60 REQ/MIN)</text>
+
+  <rect x="60" y="110" width="236" height="68" rx="8" fill="#1F1218" stroke="#991B1B" />
+  <text x="76" y="135" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">10 Valid-Looking POSTs</text>
+  <text x="76" y="158" fill="#FCA5A5" font-family="ui-monospace, Consolas, monospace" font-size="11.5">16k prompt + o1-pro + 500k tok</text>
+
+  <line x1="298" y1="144" x2="346" y2="144" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-red)" />
+
+  <rect x="352" y="110" width="236" height="68" rx="8" fill="#1F1218" stroke="#991B1B" />
+  <text x="368" y="135" fill="#FBBF24" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">express-rate-limit</text>
+  <text x="368" y="158" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11.5">Sees 10 &lt; 60 RPM -&gt; ALLOW ALL</text>
+
+  <line x1="590" y1="144" x2="638" y2="144" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-red)" />
+
+  <rect x="644" y="110" width="236" height="68" rx="8" fill="#1F1218" stroke="#991B1B" />
+  <text x="660" y="135" fill="#FCA5A5" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">Client Closes SSE Tab</text>
+  <text x="660" y="158" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11.5">No AbortSignal -&gt; keeps billing</text>
+
+  <line x1="882" y1="144" x2="930" y2="144" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-red)" />
+
+  <rect x="936" y="110" width="204" height="68" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.5" />
+  <text x="954" y="135" fill="#FECACA" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">API Bill Explodes</text>
+  <text x="954" y="158" fill="#EF4444" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">0/25 Blocked · $2.58+</text>
+
+  <!-- BOTTOM LANE: BURNGUARD 4-STEP DEFENSE -->
+  <rect x="40" y="216" width="1120" height="176" rx="12" fill="#0B1622" stroke="#065F46" stroke-width="1.2" />
+  <text x="60" y="242" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1">AFTER · BURNGUARD 4-STEP RESERVATION-BEFORE-DISPATCH ENGINE</text>
+
+  <rect x="60" y="262" width="194" height="108" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.6" />
+  <text x="74" y="286" fill="#38BDF8" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">1. Input &amp; Model Gate</text>
+  <text x="74" y="308" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Allowlist models only</text>
+  <text x="74" y="326" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Clamp max_tokens</text>
+  <text x="74" y="344" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Bound input &amp; msgs</text>
+  <text x="74" y="361" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="10.5">Blocks 400 / 403 / 413</text>
+
+  <line x1="256" y1="316" x2="282" y2="316" stroke="#34D399" stroke-width="2" marker-end="url(#arrow-green)" />
+
+  <rect x="288" y="262" width="198" height="108" rx="8" fill="#0F172A" stroke="#A78BFA" stroke-opacity="0.6" />
+  <text x="302" y="286" fill="#C4B5FD" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">2. Loop &amp; Concurrency</text>
+  <text x="302" y="308" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">SHA-256 prompt dedup</text>
+  <text x="302" y="326" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Active slot ceiling</text>
+  <text x="302" y="344" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Kills retry storms</text>
+  <text x="302" y="361" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="10.5">Blocks 429 fast</text>
+
+  <line x1="488" y1="316" x2="514" y2="316" stroke="#34D399" stroke-width="2" marker-end="url(#arrow-green)" />
+
+  <rect x="520" y="262" width="204" height="108" rx="8" fill="#0F172A" stroke="#FBBF24" stroke-opacity="0.6" />
+  <text x="534" y="286" fill="#FDE68A" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">3. Reserve Worst-Case</text>
+  <text x="534" y="308" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">RPM + TPM windows</text>
+  <text x="534" y="326" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Tenant Hr/Day $ cap</text>
+  <text x="534" y="344" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Global circuit breaker</text>
+  <text x="534" y="361" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="10.5">Integer micro-USD</text>
+
+  <line x1="726" y1="316" x2="752" y2="316" stroke="#34D399" stroke-width="2" marker-end="url(#arrow-green)" />
+
+  <rect x="758" y="262" width="194" height="108" rx="8" fill="#0F172A" stroke="#34D399" stroke-opacity="0.7" />
+  <text x="772" y="286" fill="#6EE7B7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">4. SSE Abort + Settle</text>
+  <text x="772" y="308" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">AbortController on</text>
+  <text x="772" y="326" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">client disconnect</text>
+  <text x="772" y="344" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Refund unused tokens</text>
+  <text x="772" y="361" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="10.5">Zero ghost billing</text>
+
+  <line x1="954" y1="316" x2="980" y2="316" stroke="#34D399" stroke-width="2" marker-end="url(#arrow-green)" />
+
+  <rect x="986" y="262" width="154" height="108" rx="8" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
+  <text x="1002" y="294" fill="#ECFDF5" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">PROTECTED</text>
+  <text x="1002" y="320" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="16" font-weight="700">99.8%</text>
+  <text x="1002" y="340" fill="#A7F3D0" font-family="ui-monospace, Consolas, monospace" font-size="11">exposure cut</text>
+  <text x="1002" y="358" fill="#A7F3D0" font-family="ui-monospace, Consolas, monospace" font-size="11">16/25 blocked</text>
+</svg>
