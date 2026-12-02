@@ -1,0 +1,48 @@
+{
+  "name": "burnguard",
+  "version": "0.1.0",
+  "description": "Zero-LLM AI endpoint cost-drain static auditor, 10-request budget-attack probe, and token-aware rate-limiting SSE proxy.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "burnguard": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "llm-security",
+    "rate-limiting",
+    "cost-control",
+    "token-bucket",
+    "static-analysis",
+    "ast",
+    "proxy",
+    "sarif",
+    "cli",
+    "typescript"
+  ],
+  "author": "md1qamar",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "typescript": "^5.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2"
+  }
+}
